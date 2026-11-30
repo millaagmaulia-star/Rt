@@ -1,0 +1,10 @@
+{
+  "name": "tikLIVErsp",
+  "description": "Real-time floating DSP equalizer, noise gate, limiter, and stereo widener for USB OTG soundcards during live streaming.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

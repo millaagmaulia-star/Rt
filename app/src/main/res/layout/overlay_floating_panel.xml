@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/overlay_root_panel"
+    android:layout_width="328dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_overlay_panel"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- Header (Drag Handle) -->
+    <LinearLayout
+        android:id="@+id/overlay_header_drag"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingBottom="8dp">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="@string/cd_app_logo"
+            android:src="@drawable/ic_waveform_mini" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_overlay_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.06"
+                android:text="@string/app_name"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/view_usb_status_dot"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:background="@drawable/bg_status_dot_waiting" />
+
+                <TextView
+                    android:id="@+id/tv_usb_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/usb_f999_connected"
+                    android:textColor="@color/cyber_neon_green"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btn_minimize"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_minimize"
+            android:src="@drawable/ic_minimize" />
+
+        <ImageButton
+            android:id="@+id/btn_close"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_close"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <!-- USB Route Prompt Banner (visible when USB F999 is plugged in and awaits routing) -->
+    <LinearLayout
+        android:id="@+id/layout_usb_route_prompt"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_neon_button_cyan"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="6dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_usb_route_prompt"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/usb_route_prompt_title"
+            android:textColor="@color/cyber_text_primary"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btn_overlay_route_usb"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_neon_button_cyan"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="@string/usb_route_confirm"
+            android:textAllCaps="false"
+            android:textColor="@color/cyber_neon_cyan"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Input VU Meter -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_neon_chip"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="INPUT VU METER"
+                android:textColor="@color/cyber_text_muted"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_vu_db"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="-60.0 dBFS"
+                android:textColor="@color/cyber_neon_cyan"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <com.example.ui.overlay.VuMeterView
+            android:id="@+id/vu_meter_view"
+            android:layout_width="match_parent"
+            android:layout_height="14dp"
+            android:layout_marginTop="5dp" />
+    </LinearLayout>
+
+    <!-- Toggles: Noise Reduction & Anti-Feedback Monitor Mute -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_neon_chip"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/overlay_noise_reduction"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="11sp" />
+
+            <Switch
+                android:id="@+id/switch_noise_reduction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:thumbTint="@color/cyber_neon_cyan"
+                android:trackTint="@color/cyber_border_dim" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_neon_chip"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/overlay_monitor_mute"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="11sp" />
+
+            <Switch
+                android:id="@+id/switch_monitor_mute"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="false"
+                android:thumbTint="@color/cyber_neon_magenta"
+                android:trackTint="@color/cyber_border_dim" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 5-Band Vertical Equalizer -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_neon_chip"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:text="5-BAND PARAMETRIC EQUALIZER (-12dB .. +12dB)"
+            android:textColor="@color/cyber_text_muted"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <!-- Band 1: 80Hz -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_eq_val_0"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="0 dB"
+                    android:textColor="@color/cyber_neon_cyan"
+                    android:textSize="10sp" />
+
+                <com.example.ui.overlay.VerticalEqSliderView
+                    android:id="@+id/slider_eq_0"
+                    android:layout_width="44dp"
+                    android:layout_height="112dp"
+                    android:layout_marginVertical="2dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="80Hz"
+                    android:textColor="@color/cyber_text_muted"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <!-- Band 2: 250Hz -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_eq_val_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="0 dB"
+                    android:textColor="@color/cyber_neon_cyan"
+                    android:textSize="10sp" />
+
+                <com.example.ui.overlay.VerticalEqSliderView
+                    android:id="@+id/slider_eq_1"
+                    android:layout_width="44dp"
+                    android:layout_height="112dp"
+                    android:layout_marginVertical="2dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="250Hz"
+                    android:textColor="@color/cyber_text_muted"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <!-- Band 3: 1kHz -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_eq_val_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="0 dB"
+                    android:textColor="@color/cyber_neon_cyan"
+                    android:textSize="10sp" />
+
+                <com.example.ui.overlay.VerticalEqSliderView
+                    android:id="@+id/slider_eq_2"
+                    android:layout_width="44dp"
+                    android:layout_height="112dp"
+                    android:layout_marginVertical="2dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="1kHz"
+                    android:textColor="@color/cyber_text_muted"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <!-- Band 4: 4kHz -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_eq_val_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="0 dB"
+                    android:textColor="@color/cyber_neon_cyan"
+                    android:textSize="10sp" />
+
+                <com.example.ui.overlay.VerticalEqSliderView
+                    android:id="@+id/slider_eq_3"
+                    android:layout_width="44dp"
+                    android:layout_height="112dp"
+                    android:layout_marginVertical="2dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="4kHz"
+                    android:textColor="@color/cyber_text_muted"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <!-- Band 5: 12kHz -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_eq_val_4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="0 dB"
+                    android:textColor="@color/cyber_neon_cyan"
+                    android:textSize="10sp" />
+
+                <com.example.ui.overlay.VerticalEqSliderView
+                    android:id="@+id/slider_eq_4"
+                    android:layout_width="44dp"
+                    android:layout_height="112dp"
+                    android:layout_marginVertical="2dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="12kHz"
+                    android:textColor="@color/cyber_text_muted"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Horizontal Sliders: Mic Gain & Stereo Width -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_neon_chip"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/overlay_mic_gain"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tv_mic_gain_val"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="120%"
+                android:textColor="@color/cyber_neon_cyan"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/seek_mic_gain"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:max="250"
+            android:progress="120"
+            android:progressDrawable="@drawable/seekbar_neon_progress"
+            android:splitTrack="false"
+            android:thumb="@drawable/seekbar_neon_thumb" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/overlay_stereo_width"
+                android:textColor="@color/cyber_text_primary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tv_stereo_width_val"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="50%"
+                android:textColor="@color/cyber_neon_magenta"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/seek_stereo_width"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:max="100"
+            android:progress="50"
+            android:progressDrawable="@drawable/seekbar_neon_progress"
+            android:splitTrack="false"
+            android:thumb="@drawable/seekbar_neon_thumb" />
+    </LinearLayout>
+
+    <!-- Presets -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_preset_reset"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_neon_button_magenta"
+            android:text="@string/preset_reset"
+            android:textAllCaps="false"
+            android:textColor="@color/cyber_text_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_preset_vocal_clear"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_neon_button_cyan"
+            android:text="@string/preset_vocal_clear"
+            android:textAllCaps="false"
+            android:textColor="@color/cyber_neon_cyan"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</LinearLayout>

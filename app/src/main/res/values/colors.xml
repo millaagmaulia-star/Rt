@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cyber_bg_deep">#FF070A14</color>
+    <color name="cyber_bg_panel">#F00B1124</color>
+    <color name="cyber_bg_card">#FF121A33</color>
+    <color name="cyber_neon_cyan">#FF00F0FF</color>
+    <color name="cyber_neon_magenta">#FFFF2A85</color>
+    <color name="cyber_neon_green">#FF00FF9C</color>
+    <color name="cyber_amber">#FFFFB800</color>
+    <color name="cyber_text_primary">#FFF3F7FF</color>
+    <color name="cyber_text_muted">#FF8C9BB8</color>
+    <color name="cyber_border_dim">#FF1E2B4D</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
