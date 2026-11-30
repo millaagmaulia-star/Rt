@@ -9,7 +9,7 @@ import android.view.View
 import kotlin.math.max
 
 /**
- * Segmented cyber-neon LED VU meter view for real-time microphone input monitoring.
+ * Segmented Green-Yellow-Red studio LED VU meter view for real-time microphone input monitoring.
  */
 class VuMeterView @JvmOverloads constructor(
     context: Context,
@@ -28,13 +28,13 @@ class VuMeterView @JvmOverloads constructor(
         color = 0xFF1A2340.toInt()
     }
     private val greenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF00FF9C.toInt()
+        color = 0xFF00E676.toInt()
     }
-    private val cyanPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF00F0FF.toInt()
+    private val yellowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFFFFD600.toInt()
     }
-    private val magentaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFFF2A85.toInt()
+    private val redPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFFFF2E54.toInt()
     }
     private val peakPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFFFFFFFF.toInt()
@@ -65,7 +65,7 @@ class VuMeterView @JvmOverloads constructor(
         val radius = 2.5f * resources.displayMetrics.density
 
         val activeSegments = (level * segmentCount).toInt()
-        val peakIndex = ((peakHold * (segmentCount - 1)).toInt()).coerceIn(0, segmentCount - 1)
+        val peakIndex = (peakHold * (segmentCount - 1)).toInt().coerceIn(0, segmentCount - 1)
 
         for (i in 0 until segmentCount) {
             val left = i * (segWidth + gap)
@@ -77,8 +77,8 @@ class VuMeterView @JvmOverloads constructor(
                 !isActive && !(peakHold > 0.02f && i == peakIndex) -> bgPaint
                 peakHold > 0.02f && i == peakIndex -> peakPaint
                 ratio < 0.60f -> greenPaint
-                ratio < 0.85f -> cyanPaint
-                else -> magentaPaint
+                ratio < 0.84f -> yellowPaint
+                else -> redPaint
             }
             canvas.drawRoundRect(rect, radius, radius, paint)
         }

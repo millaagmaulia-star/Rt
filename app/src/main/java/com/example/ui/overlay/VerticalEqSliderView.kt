@@ -19,8 +19,8 @@ class VerticalEqSliderView @JvmOverloads constructor(
     defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
 
-    var minDb: Float = -12f
-    var maxDb: Float = 12f
+    var minDb: Float = -15f
+    var maxDb: Float = 15f
 
     var valueDb: Float = 0f
         set(value) {

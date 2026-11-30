@@ -16,22 +16,22 @@ import android.widget.Switch
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.example.R
+import com.example.audio.AudioRoutingManager
 import com.example.audio.DspParameters
 import com.example.audio.UsbAudioDeviceSummary
-import com.example.audio.UsbAudioEngine
 import com.example.audio.UsbStatus
 import com.example.ui.overlay.VerticalEqSliderView
 import com.example.ui.overlay.VuMeterView
 import kotlin.math.abs
-import kotlin.math.log10
 import kotlin.math.roundToInt
 
 /**
- * Manages the WindowManager floating cyber-neon Equalizer Panel and minimized floating bubble.
+ * Manages the WindowManager Dark Studio / Cyber Cyan floating equalizer panel and
+ * minimized floating bubble over TikTok Live / PRISM Live.
  */
 class FloatingOverlayManager(
     private val context: Context,
-    private val audioEngine: UsbAudioEngine,
+    private val routingManager: AudioRoutingManager,
     private val onRequestClose: () -> Unit,
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -45,25 +45,47 @@ class FloatingOverlayManager(
 
     private var isMinimized = false
     private var isAttached = false
+    private var updatingUiProgrammatically = false
 
-    // Panel UI references
+    // Header & status views
     private var tvUsbStatus: TextView? = null
     private var viewUsbDot: View? = null
     private var viewBubbleDot: View? = null
-    private var vuMeterView: VuMeterView? = null
-    private var tvVuDb: TextView? = null
-    private var switchNr: Switch? = null
-    private var switchMonitorMute: Switch? = null
-    private var eqSliders: List<VerticalEqSliderView> = emptyList()
-    private var eqValueLabels: List<TextView> = emptyList()
-    private var seekMicGain: SeekBar? = null
-    private var tvMicGainVal: TextView? = null
-    private var seekStereoWidth: SeekBar? = null
-    private var tvStereoWidthVal: TextView? = null
     private var layoutUsbRoutePrompt: View? = null
     private var tvUsbRoutePrompt: TextView? = null
 
-    private var updatingUiProgrammatically = false
+    // VU & master controls
+    private var vuMeterView: VuMeterView? = null
+    private var tvVuDb: TextView? = null
+    private var btnBypassAb: Button? = null
+    private var switchNoiseGate: Switch? = null
+    private var switchMonitorMute: Switch? = null
+
+    // Dynamic Mic & Compressor
+    private var seekPreamp: SeekBar? = null
+    private var tvPreampVal: TextView? = null
+    private var seekCompressor: SeekBar? = null
+    private var tvCompressorVal: TextView? = null
+    private var seekDeEsser: SeekBar? = null
+    private var tvDeEsserVal: TextView? = null
+
+    // Vocal Tone & Wide Side Reverb
+    private var seekVocalMid: SeekBar? = null
+    private var tvVocalMidVal: TextView? = null
+    private var seekVocalHigh: SeekBar? = null
+    private var tvVocalHighVal: TextView? = null
+    private var seekVocalTreble: SeekBar? = null
+    private var tvVocalTrebleVal: TextView? = null
+    private var seekStereoWidth: SeekBar? = null
+    private var tvStereoWidthVal: TextView? = null
+    private var seekReverbMix: SeekBar? = null
+    private var tvReverbMixVal: TextView? = null
+    private var seekReverbSize: SeekBar? = null
+    private var tvReverbSizeVal: TextView? = null
+
+    // 5-Band EQ
+    private var eqSliders: List<VerticalEqSliderView> = emptyList()
+    private var eqValueLabels: List<TextView> = emptyList()
 
     fun show() {
         if (isAttached) return
@@ -73,8 +95,9 @@ class FloatingOverlayManager(
         isMinimized = false
         windowManager.addView(panelView, panelParams)
         isAttached = true
-        bindParameters(audioEngine.parameters.value)
-        updateUsbStatus(audioEngine.usbStatus.value)
+        bindParameters(routingManager.parameters.value)
+        updateUsbStatus(routingManager.usbStatus.value)
+        updateRoutePrompt(routingManager.routePromptDevice.value)
     }
 
     fun hide() {
@@ -96,8 +119,8 @@ class FloatingOverlayManager(
         val connected = status is UsbStatus.Connected
         tvUsbStatus?.let { tv ->
             tv.text = when (status) {
-                is UsbStatus.Connected -> context.getString(R.string.usb_f999_connected) + " (${status.deviceName})"
-                UsbStatus.InternalFallback -> context.getString(R.string.usb_not_connected)
+                is UsbStatus.Connected -> "${context.getString(R.string.usb_f999_connected)} (${status.deviceName})"
+                UsbStatus.InternalFallback -> context.getString(R.string.usb_waiting_short)
             }
             tv.setTextColor(
                 ContextCompat.getColor(
@@ -130,23 +153,62 @@ class FloatingOverlayManager(
     fun bindParameters(params: DspParameters) {
         updatingUiProgrammatically = true
         try {
-            switchNr?.isChecked = params.noiseReductionEnabled
+            updateBypassButtonStyle(params.bypassEnabled)
+            switchNoiseGate?.isChecked = params.noiseGateEnabled
             switchMonitorMute?.isChecked = params.monitorMuteEnabled
 
-            params.eqGainsDb.forEachIndexed { index, gainDb ->
-                eqSliders.getOrNull(index)?.valueDb = gainDb
-                eqValueLabels.getOrNull(index)?.text = formatDb(gainDb)
-            }
+            val preampSteps = (params.preampBoostDb * 2f).roundToInt().coerceIn(0, 40)
+            seekPreamp?.progress = preampSteps
+            tvPreampVal?.text = formatDb(params.preampBoostDb)
 
-            val gainPct = (params.micGain * 100f).roundToInt().coerceIn(0, 250)
-            seekMicGain?.progress = gainPct
-            tvMicGainVal?.text = "$gainPct%"
+            val compPct = (params.compressorAmount * 100f).roundToInt().coerceIn(0, 100)
+            seekCompressor?.progress = compPct
+            tvCompressorVal?.text = "$compPct%"
+
+            val deEssPct = (params.deEsserAmount * 100f).roundToInt().coerceIn(0, 100)
+            seekDeEsser?.progress = deEssPct
+            tvDeEsserVal?.text = "$deEssPct%"
+
+            seekVocalMid?.progress = ((params.vocalMidDb + 12f) * 2f).roundToInt().coerceIn(0, 48)
+            tvVocalMidVal?.text = formatDb(params.vocalMidDb)
+
+            seekVocalHigh?.progress = ((params.vocalHighDb + 12f) * 2f).roundToInt().coerceIn(0, 48)
+            tvVocalHighVal?.text = formatDb(params.vocalHighDb)
+
+            seekVocalTreble?.progress = ((params.vocalTrebleDb + 12f) * 2f).roundToInt().coerceIn(0, 48)
+            tvVocalTrebleVal?.text = formatDb(params.vocalTrebleDb)
 
             val widthPct = (params.stereoWidth * 100f).roundToInt().coerceIn(0, 100)
             seekStereoWidth?.progress = widthPct
             tvStereoWidthVal?.text = "$widthPct%"
+
+            val revMixPct = (params.reverbMix * 100f).roundToInt().coerceIn(0, 50)
+            seekReverbMix?.progress = revMixPct
+            tvReverbMixVal?.text = "$revMixPct%"
+
+            val revSizePct = (params.reverbSize * 100f).roundToInt().coerceIn(0, 100)
+            seekReverbSize?.progress = revSizePct
+            tvReverbSizeVal?.text = "$revSizePct%"
+
+            params.eqGainsDb.forEachIndexed { index, gainDb ->
+                eqSliders.getOrNull(index)?.valueDb = gainDb
+                eqValueLabels.getOrNull(index)?.text = formatDbShort(gainDb)
+            }
         } finally {
             updatingUiProgrammatically = false
+        }
+    }
+
+    private fun updateBypassButtonStyle(bypassed: Boolean) {
+        val btn = btnBypassAb ?: return
+        if (bypassed) {
+            btn.setBackgroundResource(R.drawable.bg_bypass_active)
+            btn.text = "BYPASS (DRY)"
+            btn.setTextColor(ContextCompat.getColor(context, R.color.white))
+        } else {
+            btn.setBackgroundResource(R.drawable.bg_bypass_inactive)
+            btn.text = "DSP: ON (A/B)"
+            btn.setTextColor(ContextCompat.getColor(context, R.color.cyber_neon_cyan))
         }
     }
 
@@ -178,8 +240,9 @@ class FloatingOverlayManager(
         windowManager.removeView(bubble)
         windowManager.addView(panel, pParams)
         isMinimized = false
-        bindParameters(audioEngine.parameters.value)
-        updateUsbStatus(audioEngine.usbStatus.value)
+        bindParameters(routingManager.parameters.value)
+        updateUsbStatus(routingManager.usbStatus.value)
+        updateRoutePrompt(routingManager.routePromptDevice.value)
     }
 
     @SuppressLint("InflateParams", "ClickableViewAccessibility")
@@ -196,11 +259,10 @@ class FloatingOverlayManager(
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = (16 * density).toInt()
-            y = (88 * density).toInt()
+            x = (10 * density).toInt()
+            y = (76 * density).toInt()
         }
 
-        // Bind header & drag
         val header = view.findViewById<View>(R.id.overlay_header_drag)
         attachDragBehavior(header, panelParams!!, view, onTap = null)
 
@@ -209,36 +271,112 @@ class FloatingOverlayManager(
         layoutUsbRoutePrompt = view.findViewById(R.id.layout_usb_route_prompt)
         tvUsbRoutePrompt = view.findViewById(R.id.tv_usb_route_prompt)
         view.findViewById<Button>(R.id.btn_overlay_route_usb).setOnClickListener {
-            audioEngine.confirmRouteToUsbDevice()
+            routingManager.confirmRouteToUsbDevice()
             layoutUsbRoutePrompt?.visibility = View.GONE
         }
+
+        view.findViewById<ImageButton>(R.id.btn_minimize).setOnClickListener { switchToBubble() }
+        view.findViewById<ImageButton>(R.id.btn_close).setOnClickListener { onRequestClose() }
+
         vuMeterView = view.findViewById(R.id.vu_meter_view)
         tvVuDb = view.findViewById(R.id.tv_vu_db)
 
-        view.findViewById<ImageButton>(R.id.btn_minimize).setOnClickListener {
-            switchToBubble()
-        }
-        view.findViewById<ImageButton>(R.id.btn_close).setOnClickListener {
-            onRequestClose()
+        btnBypassAb = view.findViewById<Button>(R.id.btn_bypass_ab).apply {
+            setOnClickListener {
+                routingManager.updateParameters { current ->
+                    val next = !current.bypassEnabled
+                    updateBypassButtonStyle(next)
+                    current.copy(bypassEnabled = next)
+                }
+            }
         }
 
-        // Toggles
-        switchNr = view.findViewById<Switch>(R.id.switch_noise_reduction).apply {
+        switchNoiseGate = view.findViewById<Switch>(R.id.switch_noise_gate).apply {
             setOnCheckedChangeListener { _, isChecked ->
                 if (!updatingUiProgrammatically) {
-                    audioEngine.updateParameters { it.copy(noiseReductionEnabled = isChecked) }
+                    routingManager.updateParameters { it.copy(noiseGateEnabled = isChecked) }
                 }
             }
         }
         switchMonitorMute = view.findViewById<Switch>(R.id.switch_monitor_mute).apply {
             setOnCheckedChangeListener { _, isChecked ->
                 if (!updatingUiProgrammatically) {
-                    audioEngine.updateParameters { it.copy(monitorMuteEnabled = isChecked) }
+                    routingManager.updateParameters { it.copy(monitorMuteEnabled = isChecked) }
                 }
             }
         }
 
-        // 5-Band EQ sliders
+        // Mic Dynamic & Compressor
+        tvPreampVal = view.findViewById(R.id.tv_preamp_val)
+        seekPreamp = bindSeekBar(view, R.id.seek_preamp) { progress ->
+            val db = progress / 2f
+            tvPreampVal?.text = formatDb(db)
+            routingManager.updateParameters { it.copy(preampBoostDb = db, activePreset = DspParameters.PRESET_CUSTOM) }
+        }
+
+        tvCompressorVal = view.findViewById(R.id.tv_compressor_val)
+        seekCompressor = bindSeekBar(view, R.id.seek_compressor) { progress ->
+            tvCompressorVal?.text = "$progress%"
+            routingManager.updateParameters {
+                it.copy(compressorAmount = progress / 100f, activePreset = DspParameters.PRESET_CUSTOM)
+            }
+        }
+
+        tvDeEsserVal = view.findViewById(R.id.tv_deesser_val)
+        seekDeEsser = bindSeekBar(view, R.id.seek_deesser) { progress ->
+            tvDeEsserVal?.text = "$progress%"
+            routingManager.updateParameters {
+                it.copy(deEsserAmount = progress / 100f, activePreset = DspParameters.PRESET_CUSTOM)
+            }
+        }
+
+        // Vocal Tone & Wide Side Reverb
+        tvVocalMidVal = view.findViewById(R.id.tv_vocal_mid_val)
+        seekVocalMid = bindSeekBar(view, R.id.seek_vocal_mid) { progress ->
+            val db = (progress / 2f) - 12f
+            tvVocalMidVal?.text = formatDb(db)
+            routingManager.updateParameters { it.copy(vocalMidDb = db, activePreset = DspParameters.PRESET_CUSTOM) }
+        }
+
+        tvVocalHighVal = view.findViewById(R.id.tv_vocal_high_val)
+        seekVocalHigh = bindSeekBar(view, R.id.seek_vocal_high) { progress ->
+            val db = (progress / 2f) - 12f
+            tvVocalHighVal?.text = formatDb(db)
+            routingManager.updateParameters { it.copy(vocalHighDb = db, activePreset = DspParameters.PRESET_CUSTOM) }
+        }
+
+        tvVocalTrebleVal = view.findViewById(R.id.tv_vocal_treble_val)
+        seekVocalTreble = bindSeekBar(view, R.id.seek_vocal_treble) { progress ->
+            val db = (progress / 2f) - 12f
+            tvVocalTrebleVal?.text = formatDb(db)
+            routingManager.updateParameters { it.copy(vocalTrebleDb = db, activePreset = DspParameters.PRESET_CUSTOM) }
+        }
+
+        tvStereoWidthVal = view.findViewById(R.id.tv_stereo_width_val)
+        seekStereoWidth = bindSeekBar(view, R.id.seek_stereo_width) { progress ->
+            tvStereoWidthVal?.text = "$progress%"
+            routingManager.updateParameters {
+                it.copy(stereoWidth = progress / 100f, activePreset = DspParameters.PRESET_CUSTOM)
+            }
+        }
+
+        tvReverbMixVal = view.findViewById(R.id.tv_reverb_mix_val)
+        seekReverbMix = bindSeekBar(view, R.id.seek_reverb_mix) { progress ->
+            tvReverbMixVal?.text = "$progress%"
+            routingManager.updateParameters {
+                it.copy(reverbMix = progress / 100f, activePreset = DspParameters.PRESET_CUSTOM)
+            }
+        }
+
+        tvReverbSizeVal = view.findViewById(R.id.tv_reverb_size_val)
+        seekReverbSize = bindSeekBar(view, R.id.seek_reverb_size) { progress ->
+            tvReverbSizeVal?.text = "$progress%"
+            routingManager.updateParameters {
+                it.copy(reverbSize = progress / 100f, activePreset = DspParameters.PRESET_CUSTOM)
+            }
+        }
+
+        // 5-Band EQ
         eqSliders = listOf(
             view.findViewById(R.id.slider_eq_0),
             view.findViewById(R.id.slider_eq_1),
@@ -255,9 +393,9 @@ class FloatingOverlayManager(
         )
         eqSliders.forEachIndexed { bandIdx, slider ->
             slider.onValueChanged = { dbVal ->
-                eqValueLabels[bandIdx].text = formatDb(dbVal)
+                eqValueLabels[bandIdx].text = formatDbShort(dbVal)
                 if (!updatingUiProgrammatically) {
-                    audioEngine.updateParameters { current ->
+                    routingManager.updateParameters { current ->
                         val next = current.eqGainsDb.toMutableList()
                         next[bandIdx] = dbVal
                         current.copy(eqGainsDb = next, activePreset = DspParameters.PRESET_CUSTOM)
@@ -266,49 +404,36 @@ class FloatingOverlayManager(
             }
         }
 
-        // Mic Gain & Stereo Width horizontal SeekBars
-        tvMicGainVal = view.findViewById(R.id.tv_mic_gain_val)
-        seekMicGain = view.findViewById<SeekBar>(R.id.seek_mic_gain).apply {
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    tvMicGainVal?.text = "$progress%"
-                    if (fromUser && !updatingUiProgrammatically) {
-                        audioEngine.updateParameters {
-                            it.copy(micGain = progress / 100f, activePreset = DspParameters.PRESET_CUSTOM)
-                        }
-                    }
-                }
-                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-            })
-        }
-
-        tvStereoWidthVal = view.findViewById(R.id.tv_stereo_width_val)
-        seekStereoWidth = view.findViewById<SeekBar>(R.id.seek_stereo_width).apply {
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    tvStereoWidthVal?.text = "$progress%"
-                    if (fromUser && !updatingUiProgrammatically) {
-                        audioEngine.updateParameters {
-                            it.copy(stereoWidth = progress / 100f, activePreset = DspParameters.PRESET_CUSTOM)
-                        }
-                    }
-                }
-                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-            })
-        }
-
         // Presets
         view.findViewById<Button>(R.id.btn_preset_reset).setOnClickListener {
-            val preset = DspParameters.reset()
-            audioEngine.applyPreset(preset)
-            bindParameters(audioEngine.parameters.value)
+            routingManager.applyPreset(DspParameters.resetFlat())
+            bindParameters(routingManager.parameters.value)
         }
-        view.findViewById<Button>(R.id.btn_preset_vocal_clear).setOnClickListener {
-            val preset = DspParameters.vocalClear()
-            audioEngine.applyPreset(preset)
-            bindParameters(audioEngine.parameters.value)
+        view.findViewById<Button>(R.id.btn_preset_dynamic_radio).setOnClickListener {
+            routingManager.applyPreset(DspParameters.dynamicRadio())
+            bindParameters(routingManager.parameters.value)
+        }
+        view.findViewById<Button>(R.id.btn_preset_live_karaoke).setOnClickListener {
+            routingManager.applyPreset(DspParameters.liveKaraoke())
+            bindParameters(routingManager.parameters.value)
+        }
+    }
+
+    private fun bindSeekBar(
+        root: View,
+        viewId: Int,
+        onUserChanged: (Int) -> Unit,
+    ): SeekBar {
+        return root.findViewById<SeekBar>(viewId).apply {
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (fromUser && !updatingUiProgrammatically) {
+                        onUserChanged(progress)
+                    }
+                }
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+            })
         }
     }
 
@@ -386,6 +511,12 @@ class FloatingOverlayManager(
     }
 
     private fun formatDb(db: Float): String {
+        val rounded = (db * 10f).roundToInt() / 10f
+        val prefix = if (rounded > 0f) "+" else ""
+        return "$prefix$rounded dB"
+    }
+
+    private fun formatDbShort(db: Float): String {
         val rounded = (db * 10f).roundToInt() / 10f
         val prefix = if (rounded > 0f) "+" else ""
         return if (rounded % 1f == 0f) {

@@ -9,7 +9,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
-import com.example.audio.AudioDeviceManager
+import com.example.audio.AudioRoutingManager
 import com.example.audio.UsbAudioDeviceSummary
 import com.example.audio.UsbStatus
 import com.example.service.ServiceStateHolder
@@ -32,18 +32,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val appContext = application.applicationContext
     private val powerManager = appContext.getSystemService(Context.POWER_SERVICE) as PowerManager
-    private val audioDeviceManager = AudioDeviceManager.getInstance(appContext)
+    private val routingManager = AudioRoutingManager.getInstance(appContext)
 
     private val _permissions = MutableStateFlow(PermissionStatusState())
     val permissions: StateFlow<PermissionStatusState> = _permissions.asStateFlow()
 
-    val usbStatus: StateFlow<UsbStatus> = audioDeviceManager.usbStatus
-    val routePromptDevice: StateFlow<UsbAudioDeviceSummary?> = audioDeviceManager.routePromptDevice
-    val isUsbRoutingActive: StateFlow<Boolean> = audioDeviceManager.isUsbRoutingActive
+    val usbStatus: StateFlow<UsbStatus> = routingManager.usbStatus
+    val routePromptDevice: StateFlow<UsbAudioDeviceSummary?> = routingManager.routePromptDevice
+    val isUsbRoutingActive: StateFlow<Boolean> = routingManager.isUsbRoutingActive
     val isServiceRunning: StateFlow<Boolean> = ServiceStateHolder.isServiceRunning
 
     init {
-        audioDeviceManager.startMonitoring()
+        routingManager.startMonitoring()
         refreshPermissions()
         refreshUsbStatus()
     }
@@ -78,20 +78,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshUsbStatus() {
-        audioDeviceManager.refreshDevices(isHotPlugEvent = false)
+        routingManager.refreshDevices(isHotPlugEvent = false)
     }
 
     fun confirmRouteToUsbDevice() {
-        audioDeviceManager.confirmRouteToUsbDevice()
+        routingManager.confirmRouteToUsbDevice()
     }
 
     fun dismissRoutePrompt() {
-        audioDeviceManager.dismissRoutePrompt()
+        routingManager.dismissRoutePrompt()
     }
 
     override fun onCleared() {
         if (!ServiceStateHolder.isServiceRunning.value) {
-            audioDeviceManager.stopMonitoring()
+            routingManager.stopMonitoring()
         }
         super.onCleared()
     }

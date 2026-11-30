@@ -42,7 +42,7 @@
         </activity>
 
         <service
-            android:name=".service.TikLiveDspService"
+            android:name=".service.FloatingEqualizerService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback|microphone"

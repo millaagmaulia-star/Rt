@@ -15,7 +15,7 @@ import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import com.example.MainActivity
 import com.example.R
-import com.example.audio.UsbAudioEngine
+import com.example.audio.AudioRoutingManager
 import com.example.audio.UsbStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,20 +26,20 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * Foreground service hosting the USB F999 Audio DSP Engine and WindowManager Floating Equalizer.
- * Configured with mediaPlayback|microphone foregroundServiceType for Android 14 / Infinix XOS stability.
+ * Foreground service hosting AudioRoutingManager, VocalDspEngine, and WindowManager Floating Equalizer.
+ * Configured with mediaPlayback|microphone foregroundServiceType for Android 14 / Infinix XOS 14 stability.
  */
-class TikLiveDspService : Service() {
+class FloatingEqualizerService : Service() {
 
     companion object {
-        const val ACTION_START = "com.example.action.START_TIKLIVE_DSP"
-        const val ACTION_STOP = "com.example.action.STOP_TIKLIVE_DSP"
+        const val ACTION_START = "com.rsp.tikliversp.action.START_DSP"
+        const val ACTION_STOP = "com.rsp.tikliversp.action.STOP_DSP"
         private const val CHANNEL_ID = "tikliversp_dsp_channel"
         private const val NOTIFICATION_ID = 4999
     }
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private lateinit var audioEngine: UsbAudioEngine
+    private lateinit var routingManager: AudioRoutingManager
     private lateinit var overlayManager: FloatingOverlayManager
     private var wakeLock: PowerManager.WakeLock? = null
     private var collectorsJob: Job? = null
@@ -47,10 +47,10 @@ class TikLiveDspService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
-        audioEngine = UsbAudioEngine(this)
+        routingManager = AudioRoutingManager.getInstance(this)
         overlayManager = FloatingOverlayManager(
             context = this,
-            audioEngine = audioEngine,
+            routingManager = routingManager,
             onRequestClose = { stopSelfSafely() },
         )
     }
@@ -61,14 +61,14 @@ class TikLiveDspService : Service() {
             return START_NOT_STICKY
         }
 
-        promoteToForeground(audioEngine.usbStatus.value)
+        promoteToForeground(routingManager.usbStatus.value)
         acquireWakeLock()
 
         if (Settings.canDrawOverlays(this)) {
             overlayManager.show()
         }
 
-        audioEngine.start()
+        routingManager.startAudioEngine()
         ServiceStateHolder.setServiceRunning(true)
         startStateObservers()
 
@@ -79,19 +79,19 @@ class TikLiveDspService : Service() {
         if (collectorsJob?.isActive == true) return
         collectorsJob = serviceScope.launch {
             launch {
-                audioEngine.usbStatus.collectLatest { status ->
+                routingManager.usbStatus.collectLatest { status ->
                     ServiceStateHolder.setUsbStatus(status)
                     overlayManager.updateUsbStatus(status)
                     updateNotification(status)
                 }
             }
             launch {
-                audioEngine.vuNormalized.collectLatest { vu ->
+                routingManager.vuNormalized.collectLatest { vu ->
                     overlayManager.updateVuLevel(vu)
                 }
             }
             launch {
-                audioEngine.routePromptDevice.collectLatest { summary ->
+                routingManager.routePromptDevice.collectLatest { summary ->
                     overlayManager.updateRoutePrompt(summary)
                 }
             }
@@ -128,7 +128,7 @@ class TikLiveDspService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val stopIntent = Intent(this, TikLiveDspService::class.java).apply {
+        val stopIntent = Intent(this, FloatingEqualizerService::class.java).apply {
             action = ACTION_STOP
         }
         val stopPendingIntent = PendingIntent.getService(
@@ -174,7 +174,7 @@ class TikLiveDspService : Service() {
     private fun acquireWakeLock() {
         if (wakeLock?.isHeld == true) return
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tikLIVErsp::AudioDspLock").apply {
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tikLIVErsp::VocalDspLock").apply {
             acquire()
         }
     }
@@ -188,8 +188,7 @@ class TikLiveDspService : Service() {
 
     private fun stopSelfSafely() {
         collectorsJob?.cancel()
-        audioEngine.stop()
-        audioEngine.unregisterDeviceMonitor()
+        routingManager.stopAudioEngine()
         overlayManager.hide()
         ServiceStateHolder.setServiceRunning(false)
         releaseWakeLock()
@@ -199,8 +198,7 @@ class TikLiveDspService : Service() {
 
     override fun onDestroy() {
         collectorsJob?.cancel()
-        audioEngine.stop()
-        audioEngine.unregisterDeviceMonitor()
+        routingManager.stopAudioEngine()
         overlayManager.hide()
         ServiceStateHolder.setServiceRunning(false)
         releaseWakeLock()

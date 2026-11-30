@@ -41,7 +41,7 @@ class BiquadFilter {
     }
 
     fun configureHighPass(sampleRate: Float, freqHz: Float, q: Float = 0.7071f) {
-        val w0 = (2.0 * PI * freqHz / sampleRate)
+        val w0 = 2.0 * PI * freqHz / sampleRate
         val cosW0 = cos(w0)
         val sinW0 = sin(w0)
         val alpha = sinW0 / (2.0 * q)
@@ -49,6 +49,50 @@ class BiquadFilter {
         val b0 = (1.0 + cosW0) * 0.5
         val b1 = -(1.0 + cosW0)
         val b2 = (1.0 + cosW0) * 0.5
+        val a0 = 1.0 + alpha
+        val a1 = -2.0 * cosW0
+        val a2 = 1.0 - alpha
+
+        coeffs = Coefficients(
+            b0 = (b0 / a0).toFloat(),
+            b1 = (b1 / a0).toFloat(),
+            b2 = (b2 / a0).toFloat(),
+            a1 = (a1 / a0).toFloat(),
+            a2 = (a2 / a0).toFloat(),
+        )
+    }
+
+    fun configureLowPass(sampleRate: Float, freqHz: Float, q: Float = 0.7071f) {
+        val w0 = 2.0 * PI * freqHz / sampleRate
+        val cosW0 = cos(w0)
+        val sinW0 = sin(w0)
+        val alpha = sinW0 / (2.0 * q)
+
+        val b0 = (1.0 - cosW0) * 0.5
+        val b1 = 1.0 - cosW0
+        val b2 = (1.0 - cosW0) * 0.5
+        val a0 = 1.0 + alpha
+        val a1 = -2.0 * cosW0
+        val a2 = 1.0 - alpha
+
+        coeffs = Coefficients(
+            b0 = (b0 / a0).toFloat(),
+            b1 = (b1 / a0).toFloat(),
+            b2 = (b2 / a0).toFloat(),
+            a1 = (a1 / a0).toFloat(),
+            a2 = (a2 / a0).toFloat(),
+        )
+    }
+
+    fun configureBandPass(sampleRate: Float, freqHz: Float, q: Float = 2.0f) {
+        val w0 = 2.0 * PI * freqHz / sampleRate
+        val cosW0 = cos(w0)
+        val sinW0 = sin(w0)
+        val alpha = sinW0 / (2.0 * q)
+
+        val b0 = alpha
+        val b1 = 0.0
+        val b2 = -alpha
         val a0 = 1.0 + alpha
         val a1 = -2.0 * cosW0
         val a2 = 1.0 - alpha

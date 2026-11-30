@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -76,7 +77,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audio.UsbAudioDeviceSummary
 import com.example.audio.UsbStatus
-import com.example.service.TikLiveDspService
+import com.example.service.FloatingEqualizerService
 import com.example.ui.main.MainViewModel
 import com.example.ui.main.PermissionStatusState
 import com.example.ui.theme.CyberAmber
@@ -133,15 +134,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startDspService() {
-        val intent = Intent(this, TikLiveDspService::class.java).apply {
-            action = TikLiveDspService.ACTION_START
+        val intent = Intent(this, FloatingEqualizerService::class.java).apply {
+            action = FloatingEqualizerService.ACTION_START
         }
         ContextCompat.startForegroundService(this, intent)
     }
 
     private fun stopDspService() {
-        val intent = Intent(this, TikLiveDspService::class.java).apply {
-            action = TikLiveDspService.ACTION_STOP
+        val intent = Intent(this, FloatingEqualizerService::class.java).apply {
+            action = FloatingEqualizerService.ACTION_STOP
         }
         startService(intent)
     }
@@ -241,7 +242,7 @@ fun MainLauncherScreen(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 // Hero Header
                 Row(
@@ -282,6 +283,9 @@ fun MainLauncherScreen(
                         }
                     },
                 )
+
+                // F999 Hardware Button Setup Guide Card
+                F999SetupGuideCard()
 
                 // Permissions Section
                 Text(
@@ -332,7 +336,7 @@ fun MainLauncherScreen(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Primary CTA Button: Mulai Floating tikLIVErsp
+                // Primary CTA Button: AKTIFKAN FLOATING tikLIVErsp
                 Button(
                     onClick = {
                         when {
@@ -373,6 +377,53 @@ fun MainLauncherScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun F999SetupGuideCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = CyberBgCard),
+        border = BorderStroke(1.dp, CyberNeonCyan.copy(alpha = 0.35f)),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Filled.Tune,
+                    contentDescription = stringResource(R.string.section_f999_guide),
+                    tint = CyberNeonCyan,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.section_f999_guide),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = CyberNeonCyan,
+                )
+            }
+            Text(
+                text = stringResource(R.string.f999_guide_step1),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.f999_guide_step2),
+                style = MaterialTheme.typography.bodyMedium,
+                color = CyberTextMuted,
+            )
+            Text(
+                text = stringResource(R.string.f999_guide_step3),
+                style = MaterialTheme.typography.bodyMedium,
+                color = CyberTextMuted,
+            )
         }
     }
 }

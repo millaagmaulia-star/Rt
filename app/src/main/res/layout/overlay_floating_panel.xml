@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/overlay_root_panel"
-    android:layout_width="328dp"
+    android:layout_width="342dp"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_overlay_panel"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="11dp">
 
-    <!-- Header (Drag Handle) -->
+    <!-- Header (Draggable Handle) -->
     <LinearLayout
         android:id="@+id/overlay_header_drag"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingBottom="8dp">
+        android:paddingBottom="6dp">
 
         <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:contentDescription="@string/cd_app_logo"
             android:src="@drawable/ic_waveform_mini" />
 
@@ -43,7 +43,7 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="1dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -60,8 +60,8 @@
                     android:layout_marginStart="6dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="@string/usb_f999_connected"
-                    android:textColor="@color/cyber_neon_green"
+                    android:text="@string/usb_waiting_short"
+                    android:textColor="@color/cyber_amber"
                     android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
@@ -83,17 +83,17 @@
             android:src="@drawable/ic_close" />
     </LinearLayout>
 
-    <!-- USB Route Prompt Banner (visible when USB F999 is plugged in and awaits routing) -->
+    <!-- USB Route Prompt Banner -->
     <LinearLayout
         android:id="@+id/layout_usb_route_prompt"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="6dp"
         android:background="@drawable/bg_neon_button_cyan"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="10dp"
-        android:paddingVertical="6dp"
+        android:paddingVertical="5dp"
         android:visibility="gone">
 
         <TextView
@@ -120,7 +120,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Input VU Meter -->
+    <!-- Main Control Row: Input VU Meter + BYPASS (A/B), Noise Gate & Monitor Mute -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -156,337 +156,622 @@
         <com.example.ui.overlay.VuMeterView
             android:id="@+id/vu_meter_view"
             android:layout_width="match_parent"
-            android:layout_height="14dp"
-            android:layout_marginTop="5dp" />
-    </LinearLayout>
-
-    <!-- Toggles: Noise Reduction & Anti-Feedback Monitor Mute -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_neon_chip"
-            android:gravity="center_vertical"
-            android:minHeight="48dp"
-            android:orientation="horizontal"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/overlay_noise_reduction"
-                android:textColor="@color/cyber_text_primary"
-                android:textSize="11sp" />
-
-            <Switch
-                android:id="@+id/switch_noise_reduction"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:thumbTint="@color/cyber_neon_cyan"
-                android:trackTint="@color/cyber_border_dim" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_neon_chip"
-            android:gravity="center_vertical"
-            android:minHeight="48dp"
-            android:orientation="horizontal"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/overlay_monitor_mute"
-                android:textColor="@color/cyber_text_primary"
-                android:textSize="11sp" />
-
-            <Switch
-                android:id="@+id/switch_monitor_mute"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="false"
-                android:thumbTint="@color/cyber_neon_magenta"
-                android:trackTint="@color/cyber_border_dim" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- 5-Band Vertical Equalizer -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_neon_chip"
-        android:orientation="vertical"
-        android:padding="8dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
-            android:text="5-BAND PARAMETRIC EQUALIZER (-12dB .. +12dB)"
-            android:textColor="@color/cyber_text_muted"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:layout_height="12dp"
+            android:layout_marginTop="4dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
-
-            <!-- Band 1: 80Hz -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tv_eq_val_0"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
-                    android:text="0 dB"
-                    android:textColor="@color/cyber_neon_cyan"
-                    android:textSize="10sp" />
-
-                <com.example.ui.overlay.VerticalEqSliderView
-                    android:id="@+id/slider_eq_0"
-                    android:layout_width="44dp"
-                    android:layout_height="112dp"
-                    android:layout_marginVertical="2dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="80Hz"
-                    android:textColor="@color/cyber_text_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <!-- Band 2: 250Hz -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tv_eq_val_1"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
-                    android:text="0 dB"
-                    android:textColor="@color/cyber_neon_cyan"
-                    android:textSize="10sp" />
-
-                <com.example.ui.overlay.VerticalEqSliderView
-                    android:id="@+id/slider_eq_1"
-                    android:layout_width="44dp"
-                    android:layout_height="112dp"
-                    android:layout_marginVertical="2dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="250Hz"
-                    android:textColor="@color/cyber_text_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <!-- Band 3: 1kHz -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tv_eq_val_2"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
-                    android:text="0 dB"
-                    android:textColor="@color/cyber_neon_cyan"
-                    android:textSize="10sp" />
-
-                <com.example.ui.overlay.VerticalEqSliderView
-                    android:id="@+id/slider_eq_2"
-                    android:layout_width="44dp"
-                    android:layout_height="112dp"
-                    android:layout_marginVertical="2dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="1kHz"
-                    android:textColor="@color/cyber_text_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <!-- Band 4: 4kHz -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tv_eq_val_3"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
-                    android:text="0 dB"
-                    android:textColor="@color/cyber_neon_cyan"
-                    android:textSize="10sp" />
-
-                <com.example.ui.overlay.VerticalEqSliderView
-                    android:id="@+id/slider_eq_3"
-                    android:layout_width="44dp"
-                    android:layout_height="112dp"
-                    android:layout_marginVertical="2dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="4kHz"
-                    android:textColor="@color/cyber_text_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <!-- Band 5: 12kHz -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tv_eq_val_4"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
-                    android:text="0 dB"
-                    android:textColor="@color/cyber_neon_cyan"
-                    android:textSize="10sp" />
-
-                <com.example.ui.overlay.VerticalEqSliderView
-                    android:id="@+id/slider_eq_4"
-                    android:layout_width="44dp"
-                    android:layout_height="112dp"
-                    android:layout_marginVertical="2dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="12kHz"
-                    android:textColor="@color/cyber_text_muted"
-                    android:textSize="10sp" />
-            </LinearLayout>
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- Horizontal Sliders: Mic Gain & Stereo Width -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_neon_chip"
-        android:orientation="vertical"
-        android:padding="8dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
+            <Button
+                android:id="@+id/btn_bypass_ab"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/overlay_mic_gain"
-                android:textColor="@color/cyber_text_primary"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/tv_mic_gain_val"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="120%"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1.15"
+                android:background="@drawable/bg_bypass_inactive"
+                android:text="DSP: ON (A/B)"
+                android:textAllCaps="false"
                 android:textColor="@color/cyber_neon_cyan"
-                android:textSize="11sp" />
-        </LinearLayout>
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
-        <SeekBar
-            android:id="@+id/seek_mic_gain"
-            android:layout_width="match_parent"
-            android:layout_height="32dp"
-            android:max="250"
-            android:progress="120"
-            android:progressDrawable="@drawable/seekbar_neon_progress"
-            android:splitTrack="false"
-            android:thumb="@drawable/seekbar_neon_thumb" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Gate"
+                    android:textColor="@color/cyber_text_primary"
+                    android:textSize="11sp" />
+
+                <Switch
+                    android:id="@+id/switch_noise_gate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:thumbTint="@color/cyber_neon_cyan"
+                    android:trackTint="@color/cyber_border_dim" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Mute"
+                    android:textColor="@color/cyber_text_primary"
+                    android:textSize="11sp" />
+
+                <Switch
+                    android:id="@+id/switch_monitor_mute"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="false"
+                    android:thumbTint="@color/cyber_neon_magenta"
+                    android:trackTint="@color/cyber_border_dim" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Scrollable Compact Control Area -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="292dp"
+        android:layout_marginTop="6dp"
+        android:fadeScrollbars="false"
+        android:scrollbarThumbVertical="@color/cyber_neon_cyan">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
-            <TextView
-                android:layout_width="0dp"
+            <!-- Section 1: Mic Dynamic & Compressor -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/overlay_stereo_width"
-                android:textColor="@color/cyber_text_primary"
-                android:textSize="11sp" />
+                android:background="@drawable/bg_neon_chip"
+                android:orientation="vertical"
+                android:padding="8dp">
 
-            <TextView
-                android:id="@+id/tv_stereo_width_val"
-                android:layout_width="wrap_content"
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="MIC DYNAMIC &amp; COMPRESSOR"
+                    android:textColor="@color/cyber_neon_cyan"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <!-- Preamp Boost (0..+20 dB) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Preamp Boost"
+                        android:textColor="@color/cyber_text_primary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tv_preamp_val"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="+8.0 dB"
+                        android:textColor="@color/cyber_neon_cyan"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seek_preamp"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:max="40"
+                    android:progress="16"
+                    android:progressDrawable="@drawable/seekbar_neon_progress"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seekbar_neon_thumb" />
+
+                <!-- Compressor (Kepadatan) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Compressor (Kepadatan)"
+                        android:textColor="@color/cyber_text_primary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tv_compressor_val"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="55%"
+                        android:textColor="@color/cyber_neon_cyan"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seek_compressor"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:max="100"
+                    android:progress="55"
+                    android:progressDrawable="@drawable/seekbar_neon_progress"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seekbar_neon_thumb" />
+
+                <!-- De-Esser -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="De-Esser (5.5k-8kHz)"
+                        android:textColor="@color/cyber_text_primary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tv_deesser_val"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="35%"
+                        android:textColor="@color/cyber_neon_magenta"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seek_deesser"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:max="100"
+                    android:progress="35"
+                    android:progressDrawable="@drawable/seekbar_neon_progress"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seekbar_neon_thumb" />
+            </LinearLayout>
+
+            <!-- Section 2: Vocal Tone & Wide Side Reverb -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="50%"
-                android:textColor="@color/cyber_neon_magenta"
-                android:textSize="11sp" />
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_neon_chip"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="VOCAL TONE &amp; WIDE SIDE REVERB"
+                    android:textColor="@color/cyber_neon_magenta"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <!-- Vocal Mid (1.2kHz, -12..+12 dB -> 0..48 half-dB steps) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Vocal Mid (1.2kHz)"
+                        android:textColor="@color/cyber_text_primary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tv_vocal_mid_val"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="+1.5 dB"
+                        android:textColor="@color/cyber_neon_cyan"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seek_vocal_mid"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:max="48"
+                    android:progress="27"
+                    android:progressDrawable="@drawable/seekbar_neon_progress"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seekbar_neon_thumb" />
+
+                <!-- Vocal High (4.5kHz) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Vocal High (4.5kHz)"
+                        android:textColor="@color/cyber_text_primary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tv_vocal_high_val"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="+3.0 dB"
+                        android:textColor="@color/cyber_neon_cyan"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seek_vocal_high"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:max="48"
+                    android:progress="30"
+                    android:progressDrawable="@drawable/seekbar_neon_progress"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seekbar_neon_thumb" />
+
+                <!-- Vocal Treble / Air (9.5kHz) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Vocal Treble / Air (9.5kHz)"
+                        android:textColor="@color/cyber_text_primary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tv_vocal_treble_val"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="+2.5 dB"
+                        android:textColor="@color/cyber_neon_cyan"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seek_vocal_treble"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:max="48"
+                    android:progress="29"
+                    android:progressDrawable="@drawable/seekbar_neon_progress"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seekbar_neon_thumb" />
+
+                <!-- Stereo Width (Side Expansion 0..100%) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Stereo Width (Side)"
+                        android:textColor="@color/cyber_text_primary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tv_stereo_width_val"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="70%"
+                        android:textColor="@color/cyber_neon_magenta"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seek_stereo_width"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:max="100"
+                    android:progress="70"
+                    android:progressDrawable="@drawable/seekbar_neon_progress"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seekbar_neon_thumb" />
+
+                <!-- Reverb Mix (0..50%) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Reverb Mix (Side)"
+                        android:textColor="@color/cyber_text_primary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tv_reverb_mix_val"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="18%"
+                        android:textColor="@color/cyber_neon_magenta"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seek_reverb_mix"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:max="50"
+                    android:progress="18"
+                    android:progressDrawable="@drawable/seekbar_neon_progress"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seekbar_neon_thumb" />
+
+                <!-- Reverb Size (0..100%) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Reverb Size (Room)"
+                        android:textColor="@color/cyber_text_primary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tv_reverb_size_val"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="65%"
+                        android:textColor="@color/cyber_neon_magenta"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seek_reverb_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:max="100"
+                    android:progress="65"
+                    android:progressDrawable="@drawable/seekbar_neon_progress"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/seekbar_neon_thumb" />
+            </LinearLayout>
+
+            <!-- Section 3: 5-Band Graphic Biquad Equalizer (-15dB .. +15dB) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_neon_chip"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="5-BAND GRAPHIC BIQUAD EQ (-15dB .. +15dB)"
+                    android:textColor="@color/cyber_neon_cyan"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_eq_val_0"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="0 dB"
+                            android:textColor="@color/cyber_neon_cyan"
+                            android:textSize="10sp" />
+
+                        <com.example.ui.overlay.VerticalEqSliderView
+                            android:id="@+id/slider_eq_0"
+                            android:layout_width="44dp"
+                            android:layout_height="104dp"
+                            android:layout_marginVertical="2dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="80Hz"
+                            android:textColor="@color/cyber_text_muted"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_eq_val_1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="0 dB"
+                            android:textColor="@color/cyber_neon_cyan"
+                            android:textSize="10sp" />
+
+                        <com.example.ui.overlay.VerticalEqSliderView
+                            android:id="@+id/slider_eq_1"
+                            android:layout_width="44dp"
+                            android:layout_height="104dp"
+                            android:layout_marginVertical="2dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="250Hz"
+                            android:textColor="@color/cyber_text_muted"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_eq_val_2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="0 dB"
+                            android:textColor="@color/cyber_neon_cyan"
+                            android:textSize="10sp" />
+
+                        <com.example.ui.overlay.VerticalEqSliderView
+                            android:id="@+id/slider_eq_2"
+                            android:layout_width="44dp"
+                            android:layout_height="104dp"
+                            android:layout_marginVertical="2dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="1kHz"
+                            android:textColor="@color/cyber_text_muted"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_eq_val_3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="0 dB"
+                            android:textColor="@color/cyber_neon_cyan"
+                            android:textSize="10sp" />
+
+                        <com.example.ui.overlay.VerticalEqSliderView
+                            android:id="@+id/slider_eq_3"
+                            android:layout_width="44dp"
+                            android:layout_height="104dp"
+                            android:layout_marginVertical="2dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="4kHz"
+                            android:textColor="@color/cyber_text_muted"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_eq_val_4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="0 dB"
+                            android:textColor="@color/cyber_neon_cyan"
+                            android:textSize="10sp" />
+
+                        <com.example.ui.overlay.VerticalEqSliderView
+                            android:id="@+id/slider_eq_4"
+                            android:layout_width="44dp"
+                            android:layout_height="104dp"
+                            android:layout_marginVertical="2dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="12kHz"
+                            android:textColor="@color/cyber_text_muted"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
+    </ScrollView>
 
-        <SeekBar
-            android:id="@+id/seek_stereo_width"
-            android:layout_width="match_parent"
-            android:layout_height="32dp"
-            android:max="100"
-            android:progress="50"
-            android:progressDrawable="@drawable/seekbar_neon_progress"
-            android:splitTrack="false"
-            android:thumb="@drawable/seekbar_neon_thumb" />
-    </LinearLayout>
-
-    <!-- Presets -->
+    <!-- Instant Presets Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -496,27 +781,39 @@
         <Button
             android:id="@+id/btn_preset_reset"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="44dp"
             android:layout_marginEnd="4dp"
-            android:layout_weight="1"
+            android:layout_weight="0.9"
             android:background="@drawable/bg_neon_button_magenta"
-            android:text="@string/preset_reset"
+            android:text="Reset Flat"
             android:textAllCaps="false"
             android:textColor="@color/cyber_text_primary"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <Button
-            android:id="@+id/btn_preset_vocal_clear"
+            android:id="@+id/btn_preset_dynamic_radio"
             android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
+            android:layout_height="44dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1.15"
             android:background="@drawable/bg_neon_button_cyan"
-            android:text="@string/preset_vocal_clear"
+            android:text="Dynamic Radio"
             android:textAllCaps="false"
             android:textColor="@color/cyber_neon_cyan"
-            android:textSize="12sp"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_preset_live_karaoke"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1.1"
+            android:background="@drawable/bg_neon_button_cyan"
+            android:text="Live Karaoke"
+            android:textAllCaps="false"
+            android:textColor="@color/cyber_neon_cyan"
+            android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 
